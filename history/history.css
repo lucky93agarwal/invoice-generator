@@ -1,0 +1,143 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Helvetica", Arial, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+.history-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.history-header {
+  background: #1e293b;
+  color: #fff;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.history-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.btn-back {
+  background: #475569;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.btn-back:hover {
+  background: #64748b;
+}
+
+.filter-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-box label {
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.filter-box select {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.history-body {
+  flex: 1;
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.history-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.history-card:hover {
+  transform: translateY(-3px);
+  border-color: #2b6cd6;
+}
+
+.history-card-header {
+  font-weight: 700;
+  font-size: 15px;
+  color: #0f172a;
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+
+.history-card-meta {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.history-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-card {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-open {
+  background: #2b6cd6;
+  color: #fff;
+  flex: 1;
+}
+
+.btn-delete {
+  background: #ef4444;
+  color: #fff;
+}
+
+.empty-history {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: #94a3b8;
+  font-size: 16px;
+}

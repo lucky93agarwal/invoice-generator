@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ALS UDYOG - Invoice Generator (Offline)</title>
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+    <!-- Toast Message Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="app">
+        <div class="controls no-print">
+            <h3 id="lbl_controlsTitle"></h3>
+
+            <label id="lbl_uploadExcel"></label>
+            <input type="file" id="excelFile" accept=".xlsx,.xls">
+            <div class="file-note" id="lbl_excelNote"></div>
+
+            <label id="lbl_customerSelect"></label>
+            <select id="custNameSelect">
+                <option value="">-- Select Customer --</option>
+            </select>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+                <button id="loadCustomer" class="small"></button>
+                <button id="clearCustomer" class="small btn-light"></button>
+            </div>
+
+            <hr>
+
+            <label id="lbl_invoiceNo"></label>
+            <input id="invoiceNo" type="text">
+
+            <label id="lbl_date"></label>
+            <input id="invoiceDate" type="text">
+
+            <label id="lbl_customerName"></label>
+            <input id="custName" type="text">
+
+            <label id="lbl_address"></label>
+            <textarea id="custAddress" rows="2"></textarea>
+
+            <label id="lbl_clientGstn"></label>
+            <input id="clientGstn" type="text">
+
+            <label id="lbl_vehicleNo"></label>
+            <input id="vehNo" type="text">
+
+            <label id="lbl_eWayNo"></label>
+            <input id="ewNo" type="text">
+
+            <hr>
+            <h4 id="lbl_addItemTitle"></h4>
+            <div style="display:flex;gap:6px;">
+                <input id="itemPart" style="flex:2">
+            </div>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+                <input id="itemHsn" type="number" style="width:80px">
+                <input id="itemQty" type="number" style="width:70px">
+                <input id="itemWeight" type="number" step="0.001" style="width:110px">
+            </div>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+                <input id="itemRate" type="number" style="width:110px">
+                <input id="itemTaxable" type="number" style="width:140px" disabled>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+                <button id="addRowBtn"></button>
+            </div>
+
+            <div class="table-actions">
+                <button id="clearRows" class="btn-light"></button>
+                <button id="downloadPdf"></button>
+            </div>
+
+            <hr>
+            <label id="lbl_cgstRate"></label><input id="cgstRate" type="number" value="0">
+            <label id="lbl_sgstRate"></label><input id="sgstRate" type="number" value="0">
+            <label id="lbl_igstRate"></label><input id="igstRate" type="number" value="0">
+            <label id="lbl_freight"></label><input id="freight" type="number" value="0">
+
+            <hr>
+            <div style="display:flex;gap:8px;">
+                <button id="saveInvoice" class="small"></button>
+                <button id="newInvoice" class="small btn-light"></button>
+            </div>
+
+            <div style="margin-top:8px;">
+                <strong id="lbl_savedInvoicesTitle"></strong>
+                <div class="saved-list" id="savedList"></div>
+                <button id="btnOpenHistory" type="button"
+                    style="width:100%; background:#059669; color:#ffffff; font-size:14px; padding:10px; border:none; border-radius:4px; cursor:pointer; font-weight:600; margin-top:10px;">
+                    📜 View Saved Invoices History
+                </button>
+            </div>
+        </div>
+
+        <div class="paper" id="invoicePaper">
+            <div class="header">
+                <div style="display:flex;justify-content:space-between;">
+                    <div style="font-size:12px;text-align:left">GSTIN No.: <span id="companyGstinView"></span></div>
+                    <div style="text-align:right;font-size:12px">
+                        <div id="companyPhoneView"></div>
+                        <div style="margin-top:4px" id="companyStateView"></div>
+                    </div>
+                </div>
+                <h4 style="margin:0; padding:0; text-decoration:underline;" id="docTitleView"></h4>
+                <h1 style="margin:0; padding:0; font-size:24px;" id="companyNameView"></h1>
+                <small id="companyAddressView"></small>
+            </div>
+
+            <div class="top-row invoice-meta">
+                <div class="left-block">
+                    <div class="row"><strong id="lbl_viewInvoiceNo"></strong> <span id="viewInvoiceNo"></span></div>
+                    <div class="row"><strong id="lbl_viewName"></strong> <span id="viewName"></span></div>
+                    <div class="row"><strong id="lbl_viewAddress"></strong> <span id="viewAddress"></span></div>
+                    <div class="row"><strong id="lbl_viewGstn"></strong> <span id="viewGstn"></span></div>
+                    <div class="row"><strong id="lbl_viewVehNo"></strong> <span id="viewvehNo"></span></div>
+                    <div class="row"><strong id="lbl_viewEwNo"></strong> <span id="viewewNo"></span></div>
+                </div>
+                <div class="right-block" style="text-align:right">
+                    <div><strong id="lbl_viewDate"></strong> <span id="viewDate"></span></div>
+                </div>
+            </div>
+
+            <table class="invoice-table" id="itemsTable" aria-label="Invoice Items">
+                <thead>
+                    <tr>
+                        <th style="width:6%" id="th_srNo"></th>
+                        <th style="width:42%" id="th_particulars"></th>
+                        <th style="width:12%" id="th_hsn"></th>
+                        <th style="width:12%" id="th_qty"></th>
+                        <th style="width:12%" id="th_weight"></th>
+                        <th style="width:14%" id="th_rate"></th>
+                        <th style="width:14%" id="th_taxableAmt"></th>
+                        <th class="no-print" style="width:8%" id="th_action"></th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody"></tbody>
+            </table>
+
+            <div class="right-summary" id="summaryBox">
+                <div class="summary-row">
+                    <div id="lbl_sumSubTotal"></div>
+                    <div id="subTotal">0.00</div>
+                </div>
+                <div class="summary-row">
+                    <div id="lbl_sumTotalWeight"></div>
+                    <div id="totalWeight">0.000</div>
+                </div>
+                <div class="summary-row">
+                    <div>CGST <span id="cgstShow">0%</span></div>
+                    <div id="cgstAmt">0.00</div>
+                </div>
+                <div class="summary-row">
+                    <div>SGST <span id="sgstShow">0%</span></div>
+                    <div id="sgstAmt">0.00</div>
+                </div>
+                <div class="summary-row">
+                    <div>IGST <span id="igstShow">0%</span></div>
+                    <div id="igstAmt">0.00</div>
+                </div>
+                <div class="summary-row">
+                    <div id="lbl_sumFreight"></div>
+                    <div id="freightAmt">0.00</div>
+                </div>
+                <div class="summary-row">
+                    <div id="lbl_sumRoundOff"></div>
+                    <div id="roundOff">0.00</div>
+                </div>
+                <div class="summary-row" style="font-weight:700">
+                    <div id="lbl_sumGrandTotal"></div>
+                    <div id="grandTotal">0.00</div>
+                </div>
+            </div>
+
+            <div style="clear:both"></div>
+            <div class="total-words small-muted">
+                <strong id="lbl_sumTotalWords"></strong> <span id="totalWords"></span>
+            </div>
+
+            <div class="bank" id="bankDetailsView"></div>
+
+            <div class="terms small-muted">
+                <strong id="termsTitleView"></strong>
+                <ol id="termsListContainer"></ol>
+            </div>
+
+            <div class="signature">
+                <div id="certifyTextView"></div>
+                <div style="margin-top:16px;font-weight:700" id="declarationSignView"></div>
+                <div style="margin-top:30px" id="authorisedSignView"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts Loading Order -->
+    <script src="js/constants.js"></script>
+    <script src="js/script.js"></script>
+</body>
+
+</html>

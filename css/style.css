@@ -1,0 +1,277 @@
+:root {
+  --paper-width: 800px;
+  --accent: #e6a8b7;
+  --text: #111;
+  --muted: #666;
+  --table-border: #333;
+  --paper-bg: #ffdfe6;
+}
+
+body {
+  font-family: "Helvetica", Arial, sans-serif;
+  background: #f2f2f2;
+  padding: 18px;
+  color: var(--text);
+}
+
+.app {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.controls {
+  width: 320px;
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.controls h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+
+label {
+  display: block;
+  margin: 8px 0 4px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+input[type="text"],
+input[type="number"],
+textarea,
+select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  background: #2b6cd6;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-light {
+  background: #6b7280;
+}
+
+.small {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+
+.paper {
+  width: var(--paper-width);
+  padding: 18px;
+  border: 0px solid red;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 50%);
+  color: var(--text);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 36px;
+  letter-spacing: 2px;
+}
+
+.header small {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  margin-bottom: 6px;
+}
+
+.left-block,
+.right-block {
+  width: 48%;
+}
+
+.invoice-meta {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  padding-top: 8px;
+  margin-top: 6px;
+}
+
+.invoice-meta .row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  border: 1px solid var(--table-border);
+  table-layout: fixed;
+}
+
+.invoice-table th,
+.invoice-table td {
+  border: 1px solid var(--table-border);
+  padding: 6px 8px;
+  font-size: 13px;
+  word-wrap: break-word;
+}
+
+.invoice-table th {
+  background: rgba(0, 0, 0, 0.08);
+  text-align: left;
+}
+
+.invoice-table td.center {
+  text-align: center;
+}
+
+.right-summary {
+  width: 40%;
+  float: right;
+  margin-top: 8px;
+  border: 1px solid var(--table-border);
+  padding: 6px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.06);
+}
+
+.bank,
+.terms {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.total-words {
+  margin-top: 8px;
+  font-style: italic;
+}
+
+.signature {
+  text-align: right;
+  margin-top: 18px;
+}
+
+.small-muted {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.controls .file-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* Save/Load list */
+.saved-list {
+  margin-top: 8px;
+  max-height: 160px;
+  overflow: auto;
+  border: 1px dashed rgba(0, 0, 0, 0.06);
+  padding: 6px;
+  border-radius: 4px;
+}
+
+.saved-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 2px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+  font-size: 13px;
+}
+
+.saved-item:last-child {
+  border-bottom: none;
+}
+
+/* Print Stylesheet */
+@media print {
+  body {
+    background: #fff;
+  }
+  .controls {
+    display: none;
+  }
+  .paper {
+    box-shadow: none;
+    margin: 0;
+    border: 0px solid #000;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Toast Notification Style (Top Right) */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+.toast {
+  background: #ef4444;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Error Highlight for Input Fields */
+input.input-error, textarea.input-error, select.input-error {
+  border: 2px solid #ef4444 !important;
+  background-color: #fef2f2 !important;
+}
+
+/* Red Asterisk Style */
+.required-star {
+  color: #ef4444;
+  font-weight: bold;
+  margin-left: 2px;
+}

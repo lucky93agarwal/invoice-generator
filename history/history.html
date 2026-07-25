@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invoice History - ALS UDYOG</title>
+  
+  <!-- History Specific CSS -->
+  <link rel="stylesheet" href="history.css" />
+</head>
+<body>
+
+  <div class="history-screen">
+    <div class="history-header">
+      <button id="btnBackToInvoice" onclick="window.location.href='../index.html'" class="btn-back">
+        ⬅️ Back to Invoice Form
+      </button>
+      <h2>Invoice History</h2>
+      
+      <!-- Date Filter Dropdown (Default: Today Selected) -->
+      <div class="filter-box">
+        <label for="historyDateFilter">Filter By:</label>
+        <select id="historyDateFilter">
+          <option value="today" selected>Today</option>
+          <option value="this_month">This Month</option>
+          <option value="3_months">Last 3 Months</option>
+          <option value="6_months">Last 6 Months</option>
+          <option value="this_year">This Year</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- History Cards Grid Container -->
+    <div class="history-body">
+      <div id="historyFilesGrid" class="history-grid">
+        <!-- JS will dynamically render cards here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts Loading Order -->
+  <script src="../js/constants.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>
