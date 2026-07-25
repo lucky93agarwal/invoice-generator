@@ -44,7 +44,12 @@
             <label id="lbl_date"></label>
             <input id="invoiceDate" type="text">
 
-            <label id="lbl_customerName"></label>
+            <!-- 🆕 NEW FEATURE: Saved Companies Search Dropdown -->
+            <label style="color:#2563eb; font-weight:700;">🔍 Search Saved Company (Local Storage)</label>
+            <input type="text" id="savedCompanySearch" list="savedCompanyList" placeholder="Type or select company..." style="width:100%; box-sizing:border-box;">
+            <datalist id="savedCompanyList"></datalist>
+
+            <label id="lbl_customerName" style="margin-top:8px;"></label>
             <input id="custName" type="text">
 
             <label id="lbl_address"></label>

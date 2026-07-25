@@ -1,6 +1,9 @@
 // Short helper
 const $ = id => document.getElementById(id);
 
+// Key for Local Storage Saved Companies Master
+const SAVED_COMPANY_STORAGE_KEY = 'alsudyog_company_master_v1';
+
 // Date and Time Helper Format: dd-mm-yyyy hh:mm:ss
 function getFormattedDateTime() {
   const now = new Date();
@@ -18,6 +21,7 @@ function getFormattedDateTime() {
 // Toast Notification Helper
 function showToast(message) {
   const container = $('toastContainer');
+  if(!container) return;
   const toast = document.createElement('div');
   toast.className = 'toast';
   toast.textContent = message;
@@ -135,13 +139,6 @@ function populateAllUILabels() {
   $('th_taxableAmt').textContent = UI_LABELS.thTaxableAmt;
   $('th_action').textContent = UI_LABELS.thAction;
 
-  $('lbl_sumSubTotal').textContent = SUMMARY_LABELS.subTotal;
-  $('lbl_sumTotalWeight').textContent = SUMMARY_LABELS.totalWeight;
-  $('lbl_sumFreight').textContent = SUMMARY_LABELS.freight;
-  $('lbl_sumRoundOff').textContent = SUMMARY_LABELS.roundOff;
-  $('lbl_sumGrandTotal').textContent = SUMMARY_LABELS.grandTotal;
-  $('lbl_sumTotalWords').textContent = SUMMARY_LABELS.totalWords;
-
   $('invoiceNo').value = UI_CONFIG.defaultInvoiceNo;
 
   $('companyGstinView').textContent = COMPANY_DETAILS.gstin;
@@ -220,17 +217,118 @@ $('loadCustomer').addEventListener('click', () => {
   $('custAddress').value = c.address;
   $('clientGstn').value = c.gstn;
   updateHeader();
+  autoSaveCurrentCompanyToStorage(); // Auto save on loading from excel dropdown
   
   ['custName', 'custAddress', 'clientGstn'].forEach(id => $(id).classList.remove('input-error'));
 });
 
 $('clearCustomer').addEventListener('click', () => {
   $('custNameSelect').value = '';
+  $('savedCompanySearch').value = '';
   $('custName').value = '';
   $('custAddress').value = '';
   $('clientGstn').value = '';
+  $('vehNo').value = '';
+  $('ewNo').value = '';
   updateHeader();
 });
+
+// -------------------------------------------------------------
+// 🆕 SAVED COMPANY LOCAL STORAGE DROPDOWN LOGIC
+// -------------------------------------------------------------
+
+// Get all saved companies from Local Storage
+function getSavedCompanyList() {
+  return JSON.parse(localStorage.getItem(SAVED_COMPANY_STORAGE_KEY) || '[]');
+}
+
+// Render company list into datalist and manage Disabled/Enabled state
+function refreshSavedCompanyDropdown() {
+  const list = getSavedCompanyList();
+  const searchInput = $('savedCompanySearch');
+  const datalist = $('savedCompanyList');
+
+  if (!searchInput || !datalist) return;
+
+  datalist.innerHTML = '';
+
+  if (list.length === 0) {
+    searchInput.disabled = true;
+    searchInput.placeholder = 'No saved company found (Disabled)';
+  } else {
+    searchInput.disabled = false;
+    searchInput.placeholder = '🔍 Search saved company...';
+    
+    list.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.name;
+      opt.textContent = `${c.name} - ${c.gstn || ''}`;
+      datalist.appendChild(opt);
+    });
+  }
+}
+
+// Save or Update Company in LocalStorage when fields are filled
+function autoSaveCurrentCompanyToStorage() {
+  const name = $('custName').value.trim();
+  const address = $('custAddress').value.trim();
+  const gstn = $('clientGstn').value.trim();
+  const vehNo = $('vehNo').value.trim();
+  const ewNo = $('ewNo').value.trim();
+
+  if (!name) return; // Must have name to save
+
+  let list = getSavedCompanyList();
+  const index = list.findIndex(item => item.name.toLowerCase() === name.toLowerCase());
+
+  const companyObj = { name, address, gstn, vehNo, ewNo };
+
+  if (index >= 0) {
+    list[index] = companyObj; // Update existing
+  } else {
+    list.push(companyObj); // Add new company
+  }
+
+  localStorage.setItem(SAVED_COMPANY_STORAGE_KEY, JSON.stringify(list));
+  refreshSavedCompanyDropdown(); // Refresh dropdown list instantly
+}
+
+// Listen to input changes on company fields to auto-save to LocalStorage
+['custName', 'custAddress', 'clientGstn', 'vehNo', 'ewNo'].forEach(id => {
+  const el = $(id);
+  if (el) {
+    el.addEventListener('change', autoSaveCurrentCompanyToStorage);
+    el.addEventListener('blur', autoSaveCurrentCompanyToStorage);
+  }
+});
+
+// Auto fill all fields when company is selected from Saved Search Dropdown
+if ($('savedCompanySearch')) {
+  $('savedCompanySearch').addEventListener('input', e => {
+    const selectedName = e.target.value.trim();
+    const list = getSavedCompanyList();
+    const match = list.find(item => item.name.toLowerCase() === selectedName.toLowerCase());
+
+    if (match) {
+      $('custName').value = match.name || '';
+      $('custAddress').value = match.address || '';
+      $('clientGstn').value = match.gstn || '';
+      $('vehNo').value = match.vehNo || '';
+      $('ewNo').value = match.ewNo || '';
+
+      updateHeader();
+      
+      // Clear input error styles if any
+      ['custName', 'custAddress', 'clientGstn', 'vehNo', 'ewNo'].forEach(id => {
+        if ($(id)) $(id).classList.remove('input-error');
+      });
+
+      showToast(`⚡ Loaded details for: ${match.name}`);
+    }
+  });
+}
+
+// -------------------------------------------------------------
 
 function updateHeader(){
   $('viewInvoiceNo').textContent = $('invoiceNo').value;
@@ -416,6 +514,7 @@ function saveInvoiceToLocalStorage(name) {
       address: $('custAddress').value,
       gstn: $('clientGstn').value,
       vehNo: $('vehNo').value,
+      ewNo: $('ewNo').value,
       cgstRate: $('cgstRate').value,
       sgstRate: $('sgstRate').value,
       igstRate: $('igstRate').value,
@@ -435,9 +534,11 @@ function saveInvoiceToLocalStorage(name) {
   renderSavedList();
 }
 
-// Save Invoice Action (with dd-mm-yyyy hh:mm:ss format)
+// Save Invoice Action
 $('saveInvoice').addEventListener('click', async () => {
   if (!validateForm()) return;
+
+  autoSaveCurrentCompanyToStorage(); // Ensure company details are saved
 
   const currentDateTime = getFormattedDateTime();
   const defaultPromptName = `${$('invoiceNo').value} - ${$('custName').value || 'Customer'} - ${currentDateTime}`;
@@ -445,13 +546,9 @@ $('saveInvoice').addEventListener('click', async () => {
   const name = prompt('Save as (friendly name):', defaultPromptName);
   
   if (name !== null && name.trim() !== '') {
-    // 1. Save data to LocalStorage
     saveInvoiceToLocalStorage(name.trim());
     
-    // 2. Trigger PDF Download
     const { pdf } = await generatePdfBlob();
-    
-    // Clean filename for system saving (replace invalid characters like ':' for filesystem safety)
     const sanitizedFileName = `${name.trim().replace(/[/\\?%*:|"<>]/g, '_')}.pdf`;
     pdf.save(sanitizedFileName);
 
@@ -494,6 +591,7 @@ function loadSavedInvoice(id){
   $('custAddress').value = d.meta.address || '';
   $('clientGstn').value = d.meta.gstn || '';
   $('vehNo').value = d.meta.vehNo || '';
+  $('ewNo').value = d.meta.ewNo || '';
   $('cgstRate').value = d.meta.cgstRate || 0;
   $('sgstRate').value = d.meta.sgstRate || 0;
   $('igstRate').value = d.meta.igstRate || 0;
@@ -521,6 +619,7 @@ $('newInvoice').addEventListener('click', ()=> {
   rows = []; editIndex = -1;
   $('invoiceNo').value = '';
   $('invoiceDate').value = new Date().toLocaleDateString('en-GB');
+  $('savedCompanySearch').value = '';
   $('custName').value = '';
   $('custAddress').value = '';
   $('clientGstn').value = '';
@@ -550,7 +649,7 @@ function toIndianCurrency(num){
   function numToWords(n){
     if(n < 20) return words[n];
     if(n < 100) return tens[Math.floor(n/10)] + (n%10 ? " " + words[n%10] : "");
-    if(n < 1000) return words[Math.floor(n/100)] + " Hundred" + (n%100 ? " " + words[n%100] : "");
+    if(n < 1000) return words[Math.floor(n/100)] + " Hundred" + (n%100 ? " " + words[n%10] : "");
     if(n < 100000) return numToWords(Math.floor(n/1000)) + " Thousand" + (n%1000 ? " " + numToWords(n%1000) : "");
     if(n < 10000000) return numToWords(Math.floor(n/100000)) + " Lakh" + (n%100000 ? " " + numToWords(n%100000) : "");
     return numToWords(Math.floor(n/10000000)) + " Crore" + (n%10000000 ? " " + numToWords(n%10000000) : "");
@@ -559,18 +658,13 @@ function toIndianCurrency(num){
   return numToWords(n) + " Rupees Only";
 }
 
-// Check if user came from History Page to load an invoice
-const autoLoadId = sessionStorage.getItem('auto_load_invoice_id');
-if (autoLoadId) {
-  sessionStorage.removeItem('auto_load_invoice_id');
-  loadSavedInvoice(Number(autoLoadId));
-}
-
+// Initializer on Page Load
 window.addEventListener('DOMContentLoaded', () => {
   populateAllUILabels();
   setupInputErrorClearing();
   renderRows();
   renderSavedList();
+  refreshSavedCompanyDropdown(); // Initialize saved company dropdown
 
   // History Button Event Listener
   const btnHistory = $('btnOpenHistory');
@@ -578,5 +672,12 @@ window.addEventListener('DOMContentLoaded', () => {
     btnHistory.addEventListener('click', () => {
       window.location.href = 'history/history.html';
     });
+  }
+
+  // Auto load invoice if navigating back from History screen
+  const autoLoadId = sessionStorage.getItem('auto_load_invoice_id');
+  if (autoLoadId) {
+    sessionStorage.removeItem('auto_load_invoice_id');
+    loadSavedInvoice(Number(autoLoadId));
   }
 });
